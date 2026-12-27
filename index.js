@@ -34,8 +34,19 @@ function sortArray (arr, options = {}) {
     },
     options
   )
+  validateCustomOrders(options.customOrders)
   arr.sort(getCompareFunc(options))
   return arr
+}
+
+function validateCustomOrders (customOrders) {
+  for (const [name, value] of Object.entries(customOrders || {})) {
+    const isValid = typeof value === 'function' || Array.isArray(value)
+
+    if (!isValid) {
+      throw new TypeError(`Invalid config: customOrders.${name} must be an array or a function`)
+    }
+  }
 }
 
 function getCompareFunc (options = {}) {

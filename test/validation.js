@@ -48,4 +48,21 @@ test.set('missing named custom order 1 - no sort performed', function () {
   a.deepEqual(result, expected)
 })
 
+test.set('invalid custom order identifies the offending option', function () {
+  const fixture = [{ something: 2 }, { something: 1 }]
+  const options = {
+    by: 'something',
+    order: 'broken',
+    customOrders: { broken: new Date() }
+  }
+  a.throws(() => sortArray(fixture, options), /invalid config.*customOrders\.broken/i)
+})
+
+test.set('validate custom orders even when no comparison is needed', function () {
+  for (const fixture of [[], [1]]) {
+    const options = { order: 'priority', customOrders: { ranking: [1, 2], priority: false } }
+    a.throws(() => sortArray(fixture, options), /invalid config.*customOrders\.priority/i)
+  }
+})
+
 export { test, only, skip }
