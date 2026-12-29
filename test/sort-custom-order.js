@@ -5,6 +5,50 @@ import { strict as a } from 'assert'
 
 const [test, only, skip] = [new Map(), new Map(), new Map()]
 
+test.set('compare function sorts primitives in place', function () {
+  const fixture = ['two', 'four', 'a']
+  const result = sortArray(fixture, {
+    order: 'length',
+    customOrders: { length: (a, b) => a.length - b.length }
+  })
+  a.strictEqual(result, fixture)
+  a.deepStrictEqual(result, ['a', 'two', 'four'])
+})
+
+test.set('compare function uses computed values and breaks ties with the next order', function () {
+  const fixture = [
+    { name: 'Ada', level: 'low' },
+    { name: 'Alex', level: 'low' },
+    { name: 'Sam', level: 'high' }
+  ]
+  const result = sortArray(fixture, {
+    by: ['length', 'level'],
+    computed: { length: item => item.name.length },
+    order: ['longest', 'priority'],
+    customOrders: {
+      longest: (a, b) => b - a,
+      priority: ['high', 'low']
+    }
+  })
+  a.deepStrictEqual(result.map(item => item.name), ['Alex', 'Sam', 'Ada'])
+})
+
+test.set('a NaN comparison counts as a tie when sorting by multiple fields', function () {
+  const fixture = [{ value: 'x', id: 2 }, { value: 'y', id: 1 }]
+  const result = sortArray(fixture, {
+    by: ['value', 'id'],
+    order: 'numeric',
+    customOrders: { numeric: (a, b) => a - b }
+  })
+  a.deepStrictEqual(result.map(item => item.id), [1, 2])
+})
+
+test.set('inherited methods are not custom compare functions', function () {
+  const fixture = [2, 1]
+  const result = sortArray(fixture, { order: 'valueOf' })
+  a.deepStrictEqual(result, [2, 1])
+})
+
 test.set('unnamed sort order (inc undefined) 1', function () {
   const fixture = [
     { a: 2 },
