@@ -52,6 +52,18 @@ The default value for `options.order` is `'asc'`. You can also specify `'desc'` 
 [ 'morning', 'afternoon', 'evening', 'twilight' ]
 ```
 
+You can also supply a compare function as you would to `Array.prototype.sort`. For example, sort strings by length. When sorting by multiple fields, returning zero lets the next field break the tie.
+
+```js
+> sortArray(['pear', 'watermelon', 'fig'], {
+  order: 'length',
+  customOrders: {
+    length: (a, b) => a.length - b.length
+  }
+})
+[ 'fig', 'pear', 'watermelon' ]
+```
+
 ### Sorting an array of objects
 
 #### Sort by object property

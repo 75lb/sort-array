@@ -52,6 +52,18 @@ The default value for `options.order` is `'asc'`. You can also specify `'desc'` 
 [ 'morning', 'afternoon', 'evening', 'twilight' ]
 ```
 
+You can also supply a compare function as you would to `Array.prototype.sort`. For example, sort strings by length. When sorting by multiple fields, returning zero lets the next field break the tie.
+
+```js
+> sortArray(['pear', 'watermelon', 'fig'], {
+  order: 'length',
+  customOrders: {
+    length: (a, b) => a.length - b.length
+  }
+})
+[ 'fig', 'pear', 'watermelon' ]
+```
+
 ### Sorting an array of objects
 
 #### Sort by object property
@@ -188,7 +200,7 @@ const sortArray = require('sort-array')
 | [options] | <code>object</code> | Sort options. |
 | [options.by] | <code>Array.&lt;string&gt;</code> | One or more property names or computed fields to sort by. Specifying property names is only relevant when sorting an array of objects. |
 | [options.order] | <code>Array.&lt;string&gt;</code> | One or more sort orders. Specify `'asc'`, `'desc'` or a property name from the `options.customOrders` object. |
-| [options.customOrders] | <code>object</code> | A dictionary object containing one or more custom orders. Each custom order value must be an array defining the order expected values must be sorted in. |
+| [options.customOrders] | <code>object</code> | A dictionary of custom orders. Each value is an array of values in the desired order or a compare function like the one passed to `Array.prototype.sort`. The function receives the two values for the current field, or the array items if `by` is omitted. |
 | [options.computed] | <code>object</code> | A dictionary object containing one or more computed field functions. The function will be invoked once per item in the array. Each invocation will receive the array item as input and must return a primitive value by which the array can be sorted. |
 | [options.nullRank] | <code>number</code> | Configures whether `null` values will be sorted before or after defined values. Set to `-1` for before, `1` for after. Defaults to `1`. |
 | [options.undefinedRank] | <code>number</code> | Configures whether `undefined` values will be sorted before or after defined values. Set to `-1` for before, `1` for after. Defaults to `1`. |

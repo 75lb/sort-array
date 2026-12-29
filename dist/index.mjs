@@ -396,7 +396,7 @@ var t = {
  * @param {object} [options] - Sort options.
  * @param {string[]} [options.by] - One or more property names or computed fields to sort by. Specifying property names is only relevant when sorting an array of objects.
  * @param {string[]} [options.order] - One or more sort orders. Specify `'asc'`, `'desc'` or a property name from the `options.customOrders` object.
- * @param {object} [options.customOrders] - A dictionary object containing one or more custom orders. Each custom order value must be an array defining the order expected values must be sorted in.
+ * @param {object} [options.customOrders] - A dictionary of custom orders. Each value is an array of values in the desired order or a compare function like the one passed to `Array.prototype.sort`. The function receives the two values for the current field, or the array items if `by` is omitted.
  * @param {object} [options.computed] - A dictionary object containing one or more computed field functions. The function will be invoked once per item in the array. Each invocation will receive the array item as input and must return a primitive value by which the array can be sorted.
  * @param {number} [options.nullRank] - Configures whether `null` values will be sorted before or after defined values. Set to `-1` for before, `1` for after. Defaults to `1`.
  * @param {number} [options.undefinedRank] - Configures whether `undefined` values will be sorted before or after defined values. Set to `-1` for before, `1` for after. Defaults to `1`.
@@ -425,7 +425,10 @@ function getCompareFunc (options = {}) {
   const { customOrders, computed } = options;
   return function compareFunc (xIn, yIn, byIndex = 0) {
     const currOrder = order[byIndex] || 'asc';
-    if (!(currOrder === 'asc' || currOrder === 'desc' || customOrders[currOrder])) {
+    const customOrder = customOrders && Object.prototype.hasOwnProperty.call(customOrders, currOrder)
+      ? customOrders[currOrder]
+      : undefined;
+    if (!(currOrder === 'asc' || currOrder === 'desc' || customOrder)) {
       return 0
     }
 
@@ -442,8 +445,11 @@ function getCompareFunc (options = {}) {
       y = yIn;
     }
 
-    if (customOrders && customOrders[currOrder]) {
-      result = customOrders[currOrder].indexOf(x) - customOrders[currOrder].indexOf(y);
+    if (typeof customOrder === 'function') {
+      // Like Array.prototype.sort, treat NaN as a tie.
+      result = +customOrder(x, y) || 0;
+    } else if (customOrder) {
+      result = customOrder.indexOf(x) - customOrder.indexOf(y);
     } else if (x === y) {
       result = 0;
     } else if (t.isNull(x) && t.isUndefined(y)) {
